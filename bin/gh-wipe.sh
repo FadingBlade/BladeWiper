@@ -14,6 +14,25 @@ CYAN='\033[0;36m'
 BOLD='\033[1m'
 NC='\033[0m'
 
+if [[ "$#" -eq 1 && "$1" == "update" ]]; then
+  echo "Updating BladeWiper..."
+  INSTALL_DIR="${HOME}/.local/bin"
+  mkdir -p "$INSTALL_DIR"
+  curl -fsSL "https://raw.githubusercontent.com/FadingBlade/BladeWiper/main/bin/gh-wipe.sh" -o "${INSTALL_DIR}/gh-wipe.sh"
+  chmod +x "${INSTALL_DIR}/gh-wipe.sh"
+  ln -sf "${INSTALL_DIR}/gh-wipe.sh" "${INSTALL_DIR}/gh-wipe"
+  echo "BladeWiper updated."
+  exit 0
+fi
+
+if [[ "$#" -eq 1 && "$1" == "uninstall" ]]; then
+  echo "Uninstalling BladeWiper..."
+  rm -f "${HOME}/.local/bin/gh-wipe" "${HOME}/.local/bin/gh-wipe.sh"
+  rm -f "${HOME}/bin/gh-wipe" "${HOME}/bin/gh-wipe.sh"
+  echo "BladeWiper uninstalled."
+  exit 0
+fi
+
 print_help() {
   cat <<EOF
 GitHub History & Contributor Wiper (v${VERSION})

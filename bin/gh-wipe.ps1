@@ -8,14 +8,54 @@
 
 [CmdletBinding()]
 param(
+    [Parameter(Position=0)]
+    [string]$Command = "",
     [string]$Org = "",
     [switch]$All,
     [switch]$KeepRefs,
-    [switch]$NoCacheRefresh
+    [switch]$NoCacheRefresh,
+    [switch]$Help,
+    [switch]$Update,
+    [switch]$Uninstall
 )
 
 $ErrorActionPreference = "Stop"
 $Version = "1.0.0"
+
+if ($Command -eq "update") { $Update = $true }
+if ($Command -eq "uninstall") { $Uninstall = $true }
+if ($Command -eq "help" -or $Command -eq "--help" -or $Command -eq "-h") { $Help = $true }
+
+if ($Update) {
+    Write-Host "Updating BladeWiper..."
+    $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\gh-wipe"
+    Invoke-WebRequest -Uri "https://raw.githubusercontent.com/FadingBlade/BladeWiper/main/bin/gh-wipe.ps1" -OutFile (Join-Path $InstallDir "gh-wipe.ps1") -UseBasicParsing
+    Write-Host "BladeWiper updated." -ForegroundColor Green
+    exit 0
+}
+
+if ($Uninstall) {
+    Write-Host "Uninstalling BladeWiper..."
+    $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\gh-wipe"
+    Remove-Item -Path $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
+    $UserPath = [Environment]::GetEnvironmentVariable("PATH", "User")
+    $newPath = ($UserPath -split ";" | Where-Object { $_ -and $_ -ne $InstallDir }) -join ";"
+    [Environment]::SetEnvironmentVariable("PATH", $newPath, "User")
+    Write-Host "BladeWiper uninstalled." -ForegroundColor Green
+    exit 0
+}
+
+if ($Help) {
+    Write-Host "BladeWiper usage:"
+    Write-Host "  gh-wipe"
+    Write-Host "  gh-wipe -Org <name>"
+    Write-Host "  gh-wipe -All"
+    Write-Host "  gh-wipe -KeepRefs"
+    Write-Host "  gh-wipe -NoCacheRefresh"
+    Write-Host "  gh-wipe -Update"
+    Write-Host "  gh-wipe -Uninstall"
+    exit 0
+}
 
 function Test-CommandExists {
     param([string]$Name)
