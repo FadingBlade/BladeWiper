@@ -74,12 +74,23 @@ Set-Content -Path (Join-Path $InstallDir "gh-wipe.cmd") -Value $CmdWrapper -Enco
 Write-Ok "Downloaded BladeWiper"
 
 $UserPath = [Environment]::GetEnvironmentVariable("PATH", "User")
-if ($UserPath -notlike "*$InstallDir*") {
-    [Environment]::SetEnvironmentVariable("PATH", "$InstallDir;$UserPath", "User")
-    $env:PATH = "$InstallDir;$env:PATH"
+$PathContainsInstallDir = $false
+foreach ($PathEntry in ($UserPath -split ";")) {
+    if ([string]::Equals($PathEntry, $InstallDir, [StringComparison]::OrdinalIgnoreCase)) {
+        $PathContainsInstallDir = $true
+        break
+    }
+}
+if (-not $PathContainsInstallDir) {
+    $UserPath = (@($InstallDir, $UserPath) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) -join ";"
+    [Environment]::SetEnvironmentVariable("PATH", $UserPath, "User")
     Write-Ok "Added to PATH"
 } else {
     Write-Ok "Already in PATH"
+}
+$env:PATH = "$InstallDir;$env:PATH"
+if (-not (Get-Command gh-wipe -ErrorAction SilentlyContinue)) {
+    Write-Fail "Installed gh-wipe.cmd but PowerShell cannot resolve it. Close and reopen PowerShell, then run 'gh-wipe'."
 }
 
 Write-Host ""
