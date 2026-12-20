@@ -20,7 +20,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Version = "1.0.0"
+$Version = "1.1.0"
 
 if ($Command -eq "update") { $Update = $true }
 if ($Command -eq "uninstall") { $Uninstall = $true }
@@ -48,8 +48,9 @@ if ($Uninstall) {
 if ($Help) {
     Write-Host "BladeWiper usage:"
     Write-Host "  gh-wipe"
+    Write-Host "Organizations appear as marked entries; select one to browse its repositories."
     Write-Host "  gh-wipe -Org <name>"
-    Write-Host "  gh-wipe -All"
+    Write-Host "  gh-wipe -All  (also list organization repositories in the main menu)"
     Write-Host "  gh-wipe -KeepRefs"
     Write-Host "  gh-wipe -NoCacheRefresh"
     Write-Host "  gh-wipe -Update"
@@ -86,64 +87,145 @@ if ([string]::IsNullOrWhiteSpace($gitName) -or [string]::IsNullOrWhiteSpace($git
 }
 
 Write-Host "=== GitHub History & Contributor Wiper (v$Version) ===" -ForegroundColor Cyan
-Write-Host "Fetching repositories..."
+function Get-RepositoryList {
+    param([string]$Owner)
 
-$rawList = @()
-if (-not [string]::IsNullOrWhiteSpace($Org)) {
-    $rawList += gh repo list $Org --limit 200 --json nameWithOwner,url,isPrivate | ConvertFrom-Json
+    $ghArgs = @("repo", "list")
+    if (-not [string]::IsNullOrWhiteSpace($Owner)) { $ghArgs += $Owner }
+    $ghArgs += @("--limit", "1000", "--json", "nameWithOwner,url,isPrivate")
+    $json = (& gh @ghArgs 2>$null | Out-String)
+    if ($LASTEXITCODE -ne 0) {
+        $ownerDescription = if ($Owner) { " for '$Owner'" } else { "" }
+        throw "Could not fetch repositories$ownerDescription. Check your GitHub access."
+    }
+    if ([string]::IsNullOrWhiteSpace($json)) { return @() }
+    $parsed = ConvertFrom-Json -InputObject $json
+    return @($parsed)
 }
-elseif ($All) {
-    $rawList += gh repo list --limit 200 --json nameWithOwner,url,isPrivate | ConvertFrom-Json
-    $orgs = gh org list 2>$null
-    if ($orgs) {
-        foreach ($o in $orgs) {
-            if (-not [string]::IsNullOrWhiteSpace($o)) {
-                $rawList += gh repo list $o.Trim() --limit 200 --json nameWithOwner,url,isPrivate | ConvertFrom-Json
-            }
+
+function Get-OrganizationList {
+    $output = & gh org list --limit 1000 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not list organizations. Run 'gh auth refresh -s read:org' and try again."
+    }
+    return @($output | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { $_.Trim() })
+}
+
+Write-Host "Fetching repositories and organizations..."
+$repos = @()
+$orgs = @()
+if (-not [string]::IsNullOrWhiteSpace($Org)) {
+    try { $repos = @(Get-RepositoryList -Owner $Org) }
+    catch { Write-Error $_.Exception.Message; exit 1 }
+}
+else {
+    try {
+        $repos = @(Get-RepositoryList)
+        $orgs = @(Get-OrganizationList)
+    }
+    catch {
+        if ($_.Exception.Message -like "Could not list organizations*") {
+            Write-Warning $_.Exception.Message
+        }
+        else {
+            Write-Error $_.Exception.Message
+            exit 1
+        }
+    }
+
+    if ($All) {
+        foreach ($organization in $orgs) {
+            try { $repos += @(Get-RepositoryList -Owner $organization) }
+            catch { Write-Error $_.Exception.Message; exit 1 }
         }
     }
 }
-else {
-    $rawList += gh repo list --limit 200 --json nameWithOwner,url,isPrivate | ConvertFrom-Json
-}
 
-$repos = @()
+$uniqueRepos = @()
 $seen = @{}
-foreach ($item in $rawList) {
+foreach ($item in $repos) {
     if ($item -and -not $seen.ContainsKey($item.nameWithOwner)) {
         $seen[$item.nameWithOwner] = $true
-        $repos += $item
+        $uniqueRepos += $item
+    }
+}
+$repos = $uniqueRepos
+
+if ($repos.Count -eq 0 -and $orgs.Count -eq 0) {
+    Write-Host "No repositories or organizations found." -ForegroundColor Yellow
+    exit 0
+}
+
+$selected = $null
+while (-not $selected) {
+    $menuItems = @()
+    Write-Host ""
+    Write-Host "Select a repository or organization to browse:" -ForegroundColor White
+    for ($i = 0; $i -lt $repos.Count; $i++) {
+        $vis = if ($repos[$i].isPrivate) { "private" } else { "public" }
+        $num = "{0,3}" -f ($menuItems.Count + 1)
+        Write-Host ("  {0}) {1,-42} [{2}]" -f $num, $repos[$i].nameWithOwner, $vis)
+        $menuItems += [pscustomobject]@{ Type = "Repository"; Value = $repos[$i] }
+    }
+    if ($orgs.Count -gt 0) {
+        Write-Host "Organizations (select to browse):" -ForegroundColor White
+        foreach ($organization in $orgs) {
+            $num = "{0,3}" -f ($menuItems.Count + 1)
+            Write-Host ("  {0}) [ORG] {1}" -f $num, $organization) -ForegroundColor Magenta
+            $menuItems += [pscustomobject]@{ Type = "Organization"; Value = $organization }
+        }
+    }
+    Write-Host "    0) Cancel"
+    Write-Host ""
+
+    $choiceInput = Read-Host "Enter a number"
+    $choice = 0
+    if (-not [int]::TryParse($choiceInput, [ref]$choice) -or $choice -lt 0 -or $choice -gt $menuItems.Count) {
+        Write-Warning "Invalid selection. Choose a number from 0 to $($menuItems.Count)."
+        continue
+    }
+    if ($choice -eq 0) {
+        Write-Host "Cancelled."
+        exit 0
+    }
+
+    $selectedItem = $menuItems[$choice - 1]
+    if ($selectedItem.Type -eq "Repository") {
+        $selected = $selectedItem.Value
+        break
+    }
+
+    $organization = $selectedItem.Value
+    try { $orgRepos = @(Get-RepositoryList -Owner $organization) }
+    catch {
+        Write-Warning $_.Exception.Message
+        continue
+    }
+    if ($orgRepos.Count -eq 0) {
+        Write-Host "No repositories found for $organization." -ForegroundColor Yellow
+        continue
+    }
+
+    while (-not $selected) {
+        Write-Host ""
+        Write-Host "Repositories in $organization" -ForegroundColor Magenta
+        for ($i = 0; $i -lt $orgRepos.Count; $i++) {
+            $vis = if ($orgRepos[$i].isPrivate) { "private" } else { "public" }
+            $num = "{0,3}" -f ($i + 1)
+            Write-Host ("  {0}) {1,-42} [{2}]" -f $num, $orgRepos[$i].nameWithOwner, $vis)
+        }
+        Write-Host "    0) Back to repositories and organizations"
+        $choiceInput = Read-Host "Enter repository number"
+        $choice = 0
+        if (-not [int]::TryParse($choiceInput, [ref]$choice) -or $choice -lt 0 -or $choice -gt $orgRepos.Count) {
+            Write-Warning "Invalid selection. Choose a number from 0 to $($orgRepos.Count)."
+            continue
+        }
+        if ($choice -eq 0) { break }
+        $selected = $orgRepos[$choice - 1]
     }
 }
 
-if ($repos.Count -eq 0) {
-    Write-Host "No repositories found." -ForegroundColor Yellow
-    exit 0
-}
-
-Write-Host ""
-Write-Host "Select a repository to wipe:" -ForegroundColor White
-for ($i = 0; $i -lt $repos.Count; $i++) {
-    $vis = if ($repos[$i].isPrivate) { "private" } else { "public" }
-    $num = "{0,3}" -f ($i + 1)
-    Write-Host ("  {0}) {1,-42} [{2}]" -f $num, $repos[$i].nameWithOwner, $vis)
-}
-Write-Host "    0) Cancel"
-Write-Host ""
-
-$choiceInput = Read-Host "Enter repository number"
-$choice = 0
-if (-not [int]::TryParse($choiceInput, [ref]$choice) -or $choice -lt 0 -or $choice -gt $repos.Count) {
-    Write-Error "Invalid selection. Aborting."
-    exit 1
-}
-
-if ($choice -eq 0) {
-    Write-Host "Cancelled."
-    exit 0
-}
-
-$selected = $repos[$choice - 1]
 $repoName = $selected.nameWithOwner
 $repoUrl = $selected.url
 

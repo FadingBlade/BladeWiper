@@ -30,26 +30,27 @@ gh-wipe --help           show command-line options
 
 ## Usage
 
-1. Choose whether to list personal repositories, organization repositories, or both.
+1. Pick a personal repository, or select a visually marked organization to browse its repositories.
 2. Enter the number for the target repository.
 3. Choose whether to delete all non-default branches and tags.
 4. Type the exact `owner/repo` name to confirm.
 
 The tool rewrites the default branch into one clean commit, force-pushes it, and can temporarily toggle the default branch to refresh GitHub's contributor cache.
+If organizations are missing, grant the GitHub CLI organization-read scope with `gh auth refresh -s read:org`.
 
 ## Command-Line Flags
 
 ### Bash
 
-* `--org <ORG_NAME>`: List repositories for a specific organization.
-* `--all`: List personal and organization repositories.
+* `--org <ORG_NAME>`: Open the repository list for a specific organization.
+* `--all`: Also list organization repositories alongside organization entries.
 * `--keep-refs`: Keep secondary branches and tags.
 * `--no-cache-refresh`: Skip the contributor-cache refresh.
 
 ### PowerShell
 
-* `-Org <ORG_NAME>`: List repositories for a specific organization.
-* `-All`: List personal and organization repositories.
+* `-Org <ORG_NAME>`: Open the repository list for a specific organization.
+* `-All`: Also list organization repositories alongside organization entries.
 * `-KeepRefs`: Keep secondary branches and tags.
 * `-NoCacheRefresh`: Skip the contributor-cache refresh.
 
