@@ -43,11 +43,26 @@ fi
 echo "Unexpected git command: $*" >&2
 exit 2
 MOCK
-chmod +x "$TEST_DIR/bin/gh" "$TEST_DIR/bin/git"
+cat > "$TEST_DIR/bin/curl" <<'MOCK'
+#!/usr/bin/env bash
+while (($#)); do
+  if [[ "$1" == "-o" ]]; then
+    destination="$2"
+    shift 2
+  else
+    shift
+  fi
+done
+printf '#!/usr/bin/env bash\nexit 0\n' > "$destination"
+printf '%s\n' "$destination" >> "$MOCK_CURL_LOG"
+MOCK
+chmod +x "$TEST_DIR/bin/gh" "$TEST_DIR/bin/git" "$TEST_DIR/bin/curl"
 export HOME="$TEST_DIR/home"
 export PATH="$TEST_DIR/bin:$PATH"
 export MOCK_GH_LOG="$TEST_DIR/gh.log"
+export MOCK_CURL_LOG="$TEST_DIR/curl.log"
 : > "$MOCK_GH_LOG"
+: > "$MOCK_CURL_LOG"
 
 assert_contains() {
   if [[ "$1" != *"$2"* ]]; then
@@ -55,6 +70,10 @@ assert_contains() {
     exit 1
   fi
 }
+
+help_output=$("$ROOT_DIR/bin/gh-wipe.sh" help)
+assert_contains "$help_output" 'gh-wipe update'
+assert_contains "$help_output" '--no-cache-refresh'
 
 output=$(printf '2\n0\n0\n' | "$ROOT_DIR/bin/gh-wipe.sh")
 assert_contains "$output" '[ORG] Team'
@@ -80,5 +99,21 @@ export MOCK_ORG_FAIL
 output=$(printf '0\n' | "$ROOT_DIR/bin/gh-wipe.sh" 2>&1)
 assert_contains "$output" "gh auth refresh -s read:org"
 assert_contains "$output" 'FadingBlade/personal-repo'
+
+mkdir -p "$TEST_DIR/install"
+cp "$ROOT_DIR/bin/gh-wipe.sh" "$TEST_DIR/install/gh-wipe.sh"
+ln -s "$TEST_DIR/install/gh-wipe.sh" "$TEST_DIR/install/gh-wipe"
+export PATH="$TEST_DIR/install:$PATH"
+output=$(gh-wipe update)
+assert_contains "$output" 'BladeWiper updated'
+grep -q "^$TEST_DIR/install/gh-wipe.sh$" "$MOCK_CURL_LOG"
+
+cp "$ROOT_DIR/bin/gh-wipe.sh" "$TEST_DIR/install/gh-wipe.sh"
+output=$(gh-wipe uninstall)
+assert_contains "$output" 'BladeWiper uninstalled'
+if [[ -e "$TEST_DIR/install/gh-wipe" || -e "$TEST_DIR/install/gh-wipe.sh" ]]; then
+  echo "Uninstall should remove the active installation." >&2
+  exit 1
+fi
 
 echo "Organization picker tests passed."

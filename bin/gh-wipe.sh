@@ -2,6 +2,7 @@
 set -euo pipefail
 
 VERSION="1.1.0"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ORG_FILTER=""
 INCLUDE_ALL=false
 KEEP_REFS=false
@@ -17,7 +18,8 @@ NC='\033[0m'
 
 if [[ "$#" -eq 1 && "$1" == "update" ]]; then
   echo "Updating BladeWiper..."
-  INSTALL_DIR="${HOME}/.local/bin"
+  INSTALL_DIR="$SCRIPT_DIR"
+  [[ "$(basename -- "${BASH_SOURCE[0]}")" == "gh-wipe" ]] || INSTALL_DIR="${HOME}/.local/bin"
   mkdir -p "$INSTALL_DIR"
   curl -fsSL "https://raw.githubusercontent.com/FadingBlade/BladeWiper/main/bin/gh-wipe.sh" -o "${INSTALL_DIR}/gh-wipe.sh"
   chmod +x "${INSTALL_DIR}/gh-wipe.sh"
@@ -28,8 +30,9 @@ fi
 
 if [[ "$#" -eq 1 && "$1" == "uninstall" ]]; then
   echo "Uninstalling BladeWiper..."
-  rm -f "${HOME}/.local/bin/gh-wipe" "${HOME}/.local/bin/gh-wipe.sh"
-  rm -f "${HOME}/bin/gh-wipe" "${HOME}/bin/gh-wipe.sh"
+  INSTALL_DIR="$SCRIPT_DIR"
+  [[ "$(basename -- "${BASH_SOURCE[0]}")" == "gh-wipe" ]] || INSTALL_DIR="${HOME}/.local/bin"
+  rm -f "${INSTALL_DIR}/gh-wipe" "${INSTALL_DIR}/gh-wipe.sh"
   echo "BladeWiper uninstalled."
   exit 0
 fi
@@ -42,6 +45,13 @@ Usage: $(basename "$0") [OPTIONS]
 By default, personal repositories are listed directly and organizations appear as
 separate entries that open their repositories.
 
+Commands:
+  gh-wipe              Browse repositories and organizations
+  gh-wipe update       Update BladeWiper
+  gh-wipe uninstall    Remove BladeWiper
+  gh-wipe help         Show all commands and options
+  gh-wipe --help       Show all commands and options
+
 Options:
   --org <name>         Open the repository list for a specific organization
   --all                Also list organization repositories alongside organizations
@@ -50,6 +60,11 @@ Options:
   -h, --help           Show this help message
 EOF
 }
+
+if [[ "$#" -eq 1 && "$1" == "help" ]]; then
+  print_help
+  exit 0
+fi
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

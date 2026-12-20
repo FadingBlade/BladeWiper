@@ -49,12 +49,17 @@ if ($Help) {
     Write-Host "BladeWiper usage:"
     Write-Host "  gh-wipe"
     Write-Host "Organizations appear as marked entries; select one to browse its repositories."
+    Write-Host "  gh-wipe update"
+    Write-Host "  gh-wipe uninstall"
+    Write-Host "  gh-wipe help"
+    Write-Host "  gh-wipe --help (CMD wrapper)"
     Write-Host "  gh-wipe -Org <name>"
     Write-Host "  gh-wipe -All  (also list organization repositories in the main menu)"
     Write-Host "  gh-wipe -KeepRefs"
     Write-Host "  gh-wipe -NoCacheRefresh"
     Write-Host "  gh-wipe -Update"
     Write-Host "  gh-wipe -Uninstall"
+    Write-Host "  gh-wipe -Help"
     exit 0
 }
 

@@ -19,12 +19,39 @@ The installer detects your OS, installs Git and GitHub CLI if needed, configures
 
 ## Commands
 
+### Bash / macOS / Linux / Git Bash
+
 ```
-gh-wipe                  select a repository and wipe its history
-gh-wipe update           update BladeWiper
-gh-wipe uninstall        remove BladeWiper
-gh-wipe --help           show command-line options
+gh-wipe                           list personal repositories and organizations
+gh-wipe --org <name>              open one organization's repositories
+gh-wipe --all                     also list organization repositories in the main menu
+gh-wipe --keep-refs               keep non-default branches and tags
+gh-wipe --no-cache-refresh        skip the contributor-cache refresh
+gh-wipe update                    update BladeWiper
+gh-wipe uninstall                 remove BladeWiper
+gh-wipe help                      show all commands and options
+gh-wipe --help                    show all commands and options
+gh-wipe -h                        short help option
 ```
+
+### Windows PowerShell
+
+```
+gh-wipe                           list personal repositories and organizations
+gh-wipe -Org <name>               open one organization's repositories
+gh-wipe -All                      also list organization repositories in the main menu
+gh-wipe -KeepRefs                 keep non-default branches and tags
+gh-wipe -NoCacheRefresh           skip the contributor-cache refresh
+gh-wipe update                    update BladeWiper
+gh-wipe uninstall                 remove BladeWiper
+gh-wipe help                      show all commands and options
+gh-wipe --help                    show all commands and options
+gh-wipe -Help                     PowerShell help option
+gh-wipe -Update                   PowerShell update option
+gh-wipe -Uninstall                PowerShell uninstall option
+```
+
+Organizations appear as distinct `[ORG]` entries in the normal `gh-wipe` menu. Select an organization's number to open its repository list; no extra flag is needed.
 
 ---
 
@@ -38,21 +65,14 @@ gh-wipe --help           show command-line options
 The tool rewrites the default branch into one clean commit, force-pushes it, and can temporarily toggle the default branch to refresh GitHub's contributor cache.
 If organizations are missing, grant the GitHub CLI organization-read scope with `gh auth refresh -s read:org`.
 
-## Command-Line Flags
+---
 
-### Bash
+## Safety
 
-* `--org <ORG_NAME>`: Open the repository list for a specific organization.
-* `--all`: Also list organization repositories alongside organization entries.
-* `--keep-refs`: Keep secondary branches and tags.
-* `--no-cache-refresh`: Skip the contributor-cache refresh.
-
-### PowerShell
-
-* `-Org <ORG_NAME>`: Open the repository list for a specific organization.
-* `-All`: Also list organization repositories alongside organization entries.
-* `-KeepRefs`: Keep secondary branches and tags.
-* `-NoCacheRefresh`: Skip the contributor-cache refresh.
+- Rewriting history changes commit IDs. Collaborators with existing clones may need to re-clone or reset their local branches.
+- The tool asks whether to delete non-default branches and tags; the default answer is yes. Use `--keep-refs` / `-KeepRefs` to keep them.
+- Branch protection that blocks force-pushes must be adjusted before wiping.
+- GitHub's contributor list may take a few minutes to refresh.
 
 ---
 
@@ -67,8 +87,6 @@ If organizations are missing, grant the GitHub CLI organization-read scope with 
 
 ## Uninstall
 
-**Linux / macOS:** `rm ~/.local/bin/gh-wipe ~/.local/bin/gh-wipe.sh`
+**Linux / macOS:** Run `gh-wipe uninstall`. For manual removal, delete `gh-wipe` and `gh-wipe.sh` from the installation directory (usually `~/.local/bin`).
 
-**Windows:** Delete `%LOCALAPPDATA%\Programs\gh-wipe` and remove it from PATH.
-
-Or run `gh-wipe uninstall`.
+**Windows:** Run `gh-wipe uninstall`, or delete `%LOCALAPPDATA%\Programs\gh-wipe` and remove it from PATH.

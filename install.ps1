@@ -96,12 +96,15 @@ if (-not (Get-Command gh-wipe -ErrorAction SilentlyContinue)) {
 Write-Host ""
 Write-Ok "BladeWiper installed!"
 Write-Host ""
+Write-Host "The default menu lists personal repositories and organizations."
+Write-Host "Select a [ORG] entry to browse that organization's repositories."
+Write-Host ""
 Write-Host "  gh-wipe" -ForegroundColor Cyan -NoNewline
 Write-Host "                  select a repository"
 Write-Host "  gh-wipe update" -ForegroundColor Cyan -NoNewline
 Write-Host "           update BladeWiper"
 Write-Host "  gh-wipe uninstall" -ForegroundColor Cyan -NoNewline
 Write-Host "        remove BladeWiper"
-Write-Host "  gh-wipe --help" -ForegroundColor Cyan -NoNewline
-Write-Host "           show options"
+Write-Host "  gh-wipe help" -ForegroundColor Cyan -NoNewline
+Write-Host "             show all commands and options"
 Write-Host ""
