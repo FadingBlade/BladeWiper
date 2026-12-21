@@ -1,4 +1,4 @@
-# BladeWiper
+# Blade Wiper
 
 <div align="center">
 
@@ -10,7 +10,7 @@
 
 ---
 
-GitHub history and contributor-cache wiper. BladeWiper rewrites a selected repository's default branch into a single new commit and can optionally delete other branches and tags. **It does not add, remove, or reset repository collaborators.**
+GA GitHub repository maintenance utility that can rewrite a repository's default-branch history and optionally remove non-default branches and tags. It does not manage collaborators.
 
 ## Install
 
@@ -102,6 +102,7 @@ If organizations are missing, grant the GitHub CLI organization-read scope with 
 
 **Windows:** Run `gh-wipe uninstall`, or delete `%LOCALAPPDATA%\Programs\gh-wipe` and remove it from PATH.
 
+---
 
 ---
 
