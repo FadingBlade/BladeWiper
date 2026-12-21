@@ -10,7 +10,7 @@
 
 ---
 
-GitHub history and contributor wiper.
+GitHub history and contributor-cache wiper. BladeWiper rewrites a selected repository's default branch into a single new commit and can optionally delete other branches and tags. **It does not add, remove, or reset repository collaborators.**
 
 ## Install
 
