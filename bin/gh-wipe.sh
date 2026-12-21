@@ -204,7 +204,7 @@ while [[ -z "$SELECTED" ]]; do
       printf "  ${MAGENTA}%3d)${NC} [ORG] %s\n" "${#MENU_TYPES[@]}" "$org"
     done
   fi
-  printf "  ${CYAN}  0)${NC} Cancel\n\n"
+  printf '%b' "  ${CYAN}  0)${NC} Cancel\n\n"
 
   read -rp "Enter a number: " CHOICE
   if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || [[ "$CHOICE" -gt ${#MENU_TYPES[@]} ]]; then
@@ -246,7 +246,7 @@ while [[ -z "$SELECTED" ]]; do
       [[ "$is_private" == "true" ]] && visibility="private"
       printf "  ${CYAN}%3d)${NC} %-42s ${YELLOW}[%s]${NC}\n" $((i + 1)) "$name" "$visibility"
     done
-    printf "  ${CYAN}  0)${NC} Back to repositories and organizations\n\n"
+    printf '%b' "  ${CYAN}  0)${NC} Back to repositories and organizations\n\n"
     read -rp "Enter repository number: " CHOICE
     if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || [[ "$CHOICE" -gt ${#ORG_REPOS[@]} ]]; then
       echo -e "${RED}Invalid selection. Choose a number from 0 to ${#ORG_REPOS[@]}.${NC}" >&2
