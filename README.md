@@ -1,4 +1,15 @@
 # BladeWiper
+
+<div align="center">
+
+**FADING BLADE · SOFTWARE**
+
+[Organization](https://github.com/FadingBlade) · [Repository](https://github.com/FadingBlade/BladeWiper) · [Report an issue](https://github.com/FadingBlade/BladeWiper/issues)
+
+</div>
+
+---
+
 GitHub history and contributor wiper.
 
 ## Install
@@ -90,3 +101,14 @@ If organizations are missing, grant the GitHub CLI organization-read scope with 
 **Linux / macOS:** Run `gh-wipe uninstall`. For manual removal, delete `gh-wipe` and `gh-wipe.sh` from the installation directory (usually `~/.local/bin`).
 
 **Windows:** Run `gh-wipe uninstall`, or delete `%LOCALAPPDATA%\Programs\gh-wipe` and remove it from PATH.
+
+
+---
+
+<div align="center">
+
+**A Fading Blade project**
+
+[GitHub Organization](https://github.com/FadingBlade) · [All repositories](https://github.com/orgs/FadingBlade/repositories)
+
+</div>
