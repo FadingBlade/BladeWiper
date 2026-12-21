@@ -115,3 +115,13 @@ If organizations are missing, grant the GitHub CLI organization-read scope with 
 [Organization](https://github.com/FadingBlade) · [All repositories](https://github.com/orgs/FadingBlade/repositories)
 
 </div>
+
+---
+
+<div align="center">
+
+**FADINGBLADE · SOFTWARE**
+
+[Organization](https://github.com/FadingBlade) · [All repositories](https://github.com/orgs/FadingBlade/repositories)
+
+</div>
