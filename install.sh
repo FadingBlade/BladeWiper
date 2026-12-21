@@ -14,7 +14,7 @@ warn() { printf "${YEL}!${RST} %s\n" "$1"; }
 fail() { printf "${RED}✗${RST} %s\n" "$1"; exit 1; }
 
 echo ""
-printf "${BOLD}${CYN}BladeWiper installer${RST} - GitHub history & contributor wiper\n"
+printf "%s" "${BOLD}${CYN}BladeWiper installer${RST} - GitHub history & contributor wiper\n"
 echo ""
 
 if command -v git >/dev/null 2>&1; then
@@ -114,6 +114,7 @@ case ":$PATH:" in
         elif [ -f "$HOME/.bash_profile" ]; then PROFILE="$HOME/.bash_profile"
         else PROFILE="$HOME/.bashrc"
         fi
+        # shellcheck disable=SC2016
         printf '\n# BladeWiper\nexport PATH="%s:$PATH"\n' "$INSTALL_DIR" >> "$PROFILE"
         ok "Added to $PROFILE"
         warn "Run: source $PROFILE (or open a new terminal)"
@@ -126,8 +127,8 @@ echo ""
 echo "The default menu lists your personal repositories and organizations."
 echo "Select a [ORG] entry to browse that organization's repositories."
 echo ""
-printf "  ${CYN}gh-wipe${RST}                  select a repository\n"
-printf "  ${CYN}gh-wipe update${RST}           update BladeWiper\n"
-printf "  ${CYN}gh-wipe uninstall${RST}        remove BladeWiper\n"
-printf "  ${CYN}gh-wipe help${RST}             show all commands and options\n"
+printf '%b' "  ${CYN}gh-wipe${RST}                  select a repository\n"
+printf '%b' "  ${CYN}gh-wipe update${RST}           update BladeWiper\n"
+printf '%b' "  ${CYN}gh-wipe uninstall${RST}        remove BladeWiper\n"
+printf '%b' "  ${CYN}gh-wipe help${RST}             show all commands and options\n"
 echo ""
