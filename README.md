@@ -1,4 +1,4 @@
-# Blade Wiper
+# BladeWiper
 
 <div align="center">
 
@@ -10,7 +10,7 @@
 
 ---
 
-GA GitHub repository maintenance utility that can rewrite a repository's default-branch history and optionally remove non-default branches and tags. It does not manage collaborators.
+A GitHub repository maintenance utility that can rewrite a repository's default-branch history and optionally remove non-default branches and tags. It does not manage collaborators.
 
 ## Install
 
@@ -106,10 +106,12 @@ If organizations are missing, grant the GitHub CLI organization-read scope with 
 
 ---
 
+---
+
 <div align="center">
 
-**A Fading Blade project**
+**FADING BLADE · SOFTWARE**
 
-[GitHub Organization](https://github.com/FadingBlade) · [All repositories](https://github.com/orgs/FadingBlade/repositories)
+[Organization](https://github.com/FadingBlade) · [All repositories](https://github.com/orgs/FadingBlade/repositories)
 
 </div>
